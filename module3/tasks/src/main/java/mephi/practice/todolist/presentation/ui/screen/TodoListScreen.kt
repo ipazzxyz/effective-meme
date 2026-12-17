@@ -7,19 +7,25 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import mephi.practice.todolist.R
 import mephi.practice.todolist.domain.model.TodoItem
-import mephi.practice.todolist.presentation.ui.component.*
+import mephi.practice.todolist.presentation.ui.component.TodoCard
 
 @Composable
-fun TodoListScreen(tasks: List<TodoItem>, open: (Int) -> Unit, toggle: (Int) -> Unit,
-                   modifier: Modifier = Modifier) {
+fun TodoListScreen(
+    tasks: List<TodoItem>,
+    onOpen: (Int) -> Unit,
+    onToggle: (Int) -> Unit,
+    modifier: Modifier = Modifier
+) {
     Column(modifier.padding(16.dp)) {
         Text("Список задач", style = MaterialTheme.typography.headlineMedium)
-        val cards = tasks.map { TodoCardContent(it, R.drawable.ic_task) }
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(cards, key = { it.task.id }) { card ->
-                TodoCard(card, onOpen = { open(card.task.id) }, onToggle = { toggle(card.task.id) })
+            items(tasks, key = { it.id }) { task ->
+                TodoCard(
+                    task = task,
+                    onOpen = { onOpen(task.id) },
+                    onToggle = { onToggle(task.id) }
+                )
             }
         }
     }

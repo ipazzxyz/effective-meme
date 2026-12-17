@@ -10,6 +10,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavType
 import androidx.navigation.compose.*
 import androidx.navigation.navArgument
+import mephi.practice.todolist.domain.model.TodoItem
 import mephi.practice.todolist.presentation.ui.screen.*
 import mephi.practice.todolist.presentation.viewmodel.*
 
@@ -19,42 +20,52 @@ fun TodoNavigation(model: TodoViewModel, width: WindowWidthSizeClass) {
     when (val current = state) {
         TodoState.Loading -> CircularProgressIndicator(Modifier.padding(16.dp))
         TodoState.Error -> TextButton(onClick = { model.refresh() }) { Text("Повторить загрузку") }
-        is TodoState.Content -> {
-            val nav = rememberNavController()
-            val wide = when (width) {
-                WindowWidthSizeClass.Compact -> false
-                WindowWidthSizeClass.Medium, WindowWidthSizeClass.Expanded -> true
-                else -> false
-            }
-            NavHost(nav, startDestination = "home", modifier = Modifier.fillMaxSize()) {
-                composable("home") {
-                    TodoLayout(wide, list = { modifier ->
-                        TodoListScreen(current.tasks, { nav.navigate("details/$it") }, { model.toggle(it) }, modifier)
-                    }, details = { modifier -> Text("Выбери задачу из списка", modifier.padding(16.dp)) })
-                }
-                composable("details/{id}", arguments = listOf(navArgument("id") { type = NavType.IntType })) { entry ->
-                    val task = current.tasks.find { it.id == entry.arguments?.getInt("id") }
-                    TodoLayout(wide, showList = false, list = { modifier ->
-                        TodoListScreen(current.tasks, { nav.navigate("details/$it") { popUpTo("home") } },
-                            { model.toggle(it) }, modifier)
-                    }, details = { modifier -> TodoDetailScreen(task, { nav.popBackStack() }, modifier) })
-                }
-            }
-        }
+        is TodoState.Content -> TaskScreens(current.tasks, width, model::toggle)
     }
 }
 
 @Composable
-private fun TodoLayout(wide: Boolean, showList: Boolean = true,
-                       list: @Composable (Modifier) -> Unit, details: @Composable (Modifier) -> Unit) {
-    if (wide) {
-        Row(Modifier.fillMaxSize()) {
-            list(Modifier.weight(1f).fillMaxHeight())
-            details(Modifier.weight(1f).fillMaxHeight())
+private fun TaskScreens(
+    tasks: List<TodoItem>,
+    width: WindowWidthSizeClass,
+    onToggle: (Int) -> Unit
+) {
+    val nav = rememberNavController()
+    val wide = width != WindowWidthSizeClass.Compact
+
+    fun openTask(id: Int) {
+        // При выборе другой задачи в двух колонках заменяем старые подробности.
+        // Поэтому кнопка «Назад» всегда ведёт к списку.
+        nav.navigate("details/$id") { popUpTo("home") }
+    }
+
+    NavHost(nav, startDestination = "home", modifier = Modifier.fillMaxSize()) {
+        composable("home") {
+            Row(Modifier.fillMaxSize()) {
+                TodoListScreen(tasks, ::openTask, onToggle, Modifier.weight(1f).fillMaxHeight())
+                if (wide) {
+                    Text("Выбери задачу из списка", Modifier.weight(1f).padding(16.dp))
+                }
+            }
         }
-    } else if (showList) {
-        list(Modifier.fillMaxSize())
-    } else {
-        details(Modifier.fillMaxSize())
+
+        composable(
+            route = "details/{id}",
+            arguments = listOf(navArgument("id") { type = NavType.IntType })
+        ) { entry ->
+            val selectedId = entry.arguments?.getInt("id")
+            val selectedTask = tasks.find { it.id == selectedId }
+
+            Row(Modifier.fillMaxSize()) {
+                if (wide) {
+                    TodoListScreen(tasks, ::openTask, onToggle, Modifier.weight(1f).fillMaxHeight())
+                }
+                TodoDetailScreen(
+                    task = selectedTask,
+                    back = { nav.popBackStack() },
+                    modifier = Modifier.weight(1f).fillMaxHeight()
+                )
+            }
+        }
     }
 }

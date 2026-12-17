@@ -14,7 +14,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
-import mephi.practice.lessons.R
 
 private data class LessonCard(
     val number: Int,
@@ -25,46 +24,81 @@ private data class LessonCard(
 
 @Composable
 fun LazyDemoScreen() {
-    val cards = remember {
-        val topics = listOf("Оформление текста", "Композиция в Row", "Разметка в Column",
-            "Состояние экрана", "Обработка нажатий", "Изображения", "Темы Material",
-            "Навигация", "Адаптивная вёрстка", "Тестирование UI")
-        List(1000) { i ->
-            LessonCard(i + 1, "Карточка №${i + 1}",
-                "Блок ${i / topics.size + 1} · ${topics[i % topics.size]}", R.drawable.ic_task)
-        }
-    }
-    val state = rememberLazyListState()
+    val cards = remember { createLessonCards() }
+    val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
-    val range by remember {
+
+    // При прокрутке меняется каждый пиксель. Подпись обновляем только при смене номеров.
+    val visibleRange by remember(listState) {
         derivedStateOf {
-            val visible = state.layoutInfo.visibleItemsInfo
-            if (visible.isEmpty()) "" else "${visible.first().index + 1}–${visible.last().index + 1}"
+            val visible = listState.layoutInfo.visibleItemsInfo
+            if (visible.isEmpty()) return@derivedStateOf ""
+            val first = visible.first().index + 1
+            val last = visible.last().index + 1
+            "$first–$last"
         }
     }
+
+    fun scrollTo(index: Int) {
+        scope.launch { listState.scrollToItem(index) }
+    }
+
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text("Задание 1", style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.weight(1f))
-            TextButton(onClick = { scope.launch { state.scrollToItem(0) } }) { Text("В начало") }
-            TextButton(onClick = { scope.launch { state.scrollToItem(cards.lastIndex) } }) { Text("В конец") }
+            TextButton(onClick = { scrollTo(0) }) { Text("В начало") }
+            TextButton(onClick = { scrollTo(cards.lastIndex) }) { Text("В конец") }
         }
         Text("LazyColumn", style = MaterialTheme.typography.headlineMedium)
-        Text("На экране: $range из ${cards.size}", Modifier.padding(vertical = 8.dp),
-            style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
-        LazyColumn(Modifier.weight(1f).testTag("lesson-list"), state = state,
-            verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            text = "На экране: $visibleRange из ${cards.size}",
+            modifier = Modifier.padding(vertical = 8.dp),
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.primary
+        )
+
+        // Данные готовы заранее. LazyColumn создаёт интерфейс карточек по мере прокрутки.
+        LazyColumn(
+            modifier = Modifier.weight(1f).testTag("lesson-list"),
+            state = listState,
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
             items(cards, key = { it.number }) { card ->
-                Card(Modifier.fillMaxWidth()) {
-                    Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Image(painterResource(card.imageId), null, Modifier.size(36.dp))
-                        Column(Modifier.padding(start = 12.dp)) {
-                            Text(card.title, style = MaterialTheme.typography.titleMedium)
-                            Text(card.description, style = MaterialTheme.typography.bodyMedium)
-                        }
-                    }
-                }
+                LessonCardView(card)
             }
         }
+    }
+}
+
+@Composable
+private fun LessonCardView(card: LessonCard) {
+    Card(Modifier.fillMaxWidth()) {
+        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Image(painterResource(card.imageId), null, Modifier.size(36.dp))
+            Column(Modifier.padding(start = 12.dp)) {
+                Text(card.title, style = MaterialTheme.typography.titleMedium)
+                Text(card.description, style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+    }
+}
+
+private fun createLessonCards(): List<LessonCard> {
+    val topics = listOf(
+        "Оформление текста", "Композиция в Row", "Разметка в Column",
+        "Состояние экрана", "Обработка нажатий", "Изображения", "Темы Material",
+        "Навигация", "Адаптивная вёрстка", "Тестирование UI"
+    )
+    return List(1000) { index ->
+        val number = index + 1
+        val block = index / topics.size + 1
+        val topic = topics[index % topics.size]
+        LessonCard(
+            number = number,
+            title = "Карточка №$number",
+            description = "Блок $block · $topic",
+            imageId = R.drawable.ic_task
+        )
     }
 }

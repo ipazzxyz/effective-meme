@@ -23,15 +23,23 @@ class TodoViewModel(
     private val mutableState = MutableStateFlow<TodoState>(TodoState.Loading)
     val state = mutableState.asStateFlow()
 
-    init { refresh() }
+    init {
+        refresh()
+    }
 
-    fun refresh() = update {}
-    fun toggle(id: Int) = update { toggleTodo(id) }
+    fun refresh() {
+        loadTasks()
+    }
 
-    private fun update(action: suspend () -> Unit) {
+    fun toggle(id: Int) {
+        loadTasks(toggleId = id)
+    }
+
+    private fun loadTasks(toggleId: Int? = null) {
         viewModelScope.launch {
             try {
-                action()
+                // После нажатия на флажок сначала меняем задачу, затем публикуем весь список.
+                if (toggleId != null) toggleTodo(toggleId)
                 mutableState.value = TodoState.Content(getTodos())
             } catch (e: CancellationException) {
                 throw e

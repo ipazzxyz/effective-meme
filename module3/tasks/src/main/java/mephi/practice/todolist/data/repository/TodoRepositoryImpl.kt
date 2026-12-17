@@ -7,6 +7,7 @@ import mephi.practice.todolist.domain.model.TodoItem
 import mephi.practice.todolist.domain.repository.TodoRepository
 
 class TodoRepositoryImpl(private val load: suspend () -> List<TodoItemDto>) : TodoRepository {
+    // Блокировка защищает общий список при одновременной загрузке и смене статуса.
     private val mutex = Mutex()
     private var tasks: List<TodoItem>? = null
 
@@ -14,11 +15,30 @@ class TodoRepositoryImpl(private val load: suspend () -> List<TodoItemDto>) : To
 
     override suspend fun toggleTodo(id: Int) {
         mutex.withLock {
-            tasks = currentTasks().map { if (it.id == id) it.copy(isCompleted = !it.isCompleted) else it }
+            tasks = currentTasks().map { task ->
+                if (task.id == id) {
+                    task.copy(isCompleted = !task.isCompleted)
+                } else {
+                    task
+                }
+            }
         }
     }
 
-    private suspend fun currentTasks(): List<TodoItem> =
-        tasks ?: load().map { TodoItem(it.id, it.title, it.description, it.isCompleted) }
-            .also { tasks = it }
+    private suspend fun currentTasks(): List<TodoItem> {
+        // JSON задаёт начальные значения. Повторное чтение сбросило бы отметки пользователя.
+        val cached = tasks
+        if (cached != null) return cached
+
+        val loaded = load().map { dto ->
+            TodoItem(
+                id = dto.id,
+                title = dto.title,
+                description = dto.description,
+                isCompleted = dto.isCompleted
+            )
+        }
+        tasks = loaded
+        return loaded
+    }
 }

@@ -10,20 +10,22 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import mephi.practice.todolist.domain.model.TodoItem
-
-data class TodoCardContent(val task: TodoItem, val imageId: Int)
+import mephi.practice.todolist.R
 
 @Composable
-fun TodoCard(card: TodoCardContent, onOpen: () -> Unit, onToggle: () -> Unit) {
-    val task = card.task
+fun TodoCard(task: TodoItem, onOpen: () -> Unit, onToggle: () -> Unit) {
     Card(onClick = onOpen, modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Image(painterResource(card.imageId), null, Modifier.size(36.dp))
+            Image(painterResource(R.drawable.ic_task), null, Modifier.size(36.dp))
             Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                 Text(task.title, style = MaterialTheme.typography.titleMedium)
                 Text(task.description, style = MaterialTheme.typography.bodyMedium)
             }
-            Checkbox(task.isCompleted, { onToggle() }, Modifier.testTag("todo-check-${task.id}"))
+            Checkbox(
+                checked = task.isCompleted,
+                onCheckedChange = { onToggle() },
+                modifier = Modifier.testTag("todo-check-${task.id}")
+            )
         }
     }
 }

@@ -20,4 +20,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "Android Practice"
-include(":module2", ":todolist")
+include(":m2_1_5", ":m2_6_9", ":m2_10", ":m3_1_2", ":m3_3_6", ":m3_7_8")

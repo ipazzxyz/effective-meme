@@ -13,9 +13,10 @@ import mephi.practice.todolist.presentation.ui.component.*
 
 @Composable
 fun TodoListScreen(tasks: List<TodoItem>, open: (Int) -> Unit, toggle: (Int) -> Unit,
-                   showCounter: () -> Unit, modifier: Modifier = Modifier) {
+                   showCounter: () -> Unit, showDemo: () -> Unit, modifier: Modifier = Modifier) {
     Column(modifier.padding(16.dp)) {
         Text("Список задач", style = MaterialTheme.typography.headlineMedium)
+        FilledTonalButton(onClick = showDemo) { Text("Задание 1 · LazyColumn") }
         TextButton(onClick = showCounter) { Text("Счётчик ViewModel") }
         val cards = tasks.map { TodoCardContent(it, R.drawable.ic_task) }
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {

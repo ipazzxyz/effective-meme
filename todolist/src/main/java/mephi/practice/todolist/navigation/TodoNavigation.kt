@@ -31,16 +31,17 @@ fun TodoNavigation(model: TodoViewModel, width: WindowWidthSizeClass) {
                 composable("home") {
                     TodoLayout(wide, list = { modifier ->
                         TodoListScreen(current.tasks, { nav.navigate("details/$it") }, { model.toggle(it) },
-                            { nav.navigate("counter") }, modifier)
+                            { nav.navigate("counter") }, { nav.navigate("lazy") }, modifier)
                     }, details = { modifier -> Text("Выбери задачу из списка", modifier.padding(16.dp)) })
                 }
                 composable("details/{id}", arguments = listOf(navArgument("id") { type = NavType.IntType })) { entry ->
                     val task = current.tasks.find { it.id == entry.arguments?.getInt("id") }
                     TodoLayout(wide, showList = false, list = { modifier ->
                         TodoListScreen(current.tasks, { nav.navigate("details/$it") { popUpTo("home") } },
-                            { model.toggle(it) }, { nav.navigate("counter") }, modifier)
+                            { model.toggle(it) }, { nav.navigate("counter") }, { nav.navigate("lazy") }, modifier)
                     }, details = { modifier -> TodoDetailScreen(task, { nav.popBackStack() }, modifier) })
                 }
+                composable("lazy") { LazyDemoScreen { nav.popBackStack() } }
                 composable("counter") {
                     val counter: CounterViewModel = viewModel()
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {

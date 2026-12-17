@@ -20,4 +20,5 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "Android Practice"
-include(":m2_1_5", ":m2_6_9", ":m2_10", ":m3_1_2", ":m3_3_6", ":m3_7_8")
+include(":module2:basics", ":module2:water", ":module2:cart")
+include(":module3:cards", ":module3:counter", ":module3:tasks")

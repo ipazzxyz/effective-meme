@@ -17,7 +17,7 @@ class TodoUiTest {
     @Test fun rendersEveryTaskFromJson() {
         waitForList()
         listOf("Купить молоко", "Позвонить маме", "Сделать ДЗ по Android").forEach {
-            compose.onNodeWithText(it).assertIsDisplayed()
+            compose.onNodeWithText(it).performScrollTo().assertIsDisplayed()
         }
     }
 
@@ -36,5 +36,14 @@ class TodoUiTest {
         compose.onNodeWithText("Назад").performClick()
         compose.onNodeWithTag("todo-detail").assertDoesNotExist()
         compose.onNodeWithText("Список задач").assertIsDisplayed()
+    }
+
+    @Test fun counterSurvivesActivityRecreation() {
+        waitForList()
+        compose.onNodeWithText("Счётчик ViewModel").performClick()
+        compose.onNodeWithText("+1").performClick()
+        compose.onNodeWithText("Счётчик: 1").assertIsDisplayed()
+        compose.activityRule.scenario.recreate()
+        compose.onNodeWithText("Счётчик: 1").assertIsDisplayed()
     }
 }

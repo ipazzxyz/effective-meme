@@ -1,6 +1,7 @@
 package mephi.practice.module2
 
 import android.os.Bundle
+import androidx.core.view.WindowCompat
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -16,6 +17,7 @@ import androidx.compose.ui.unit.dp
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = true
         setContent { MaterialTheme { Practice() } }
     }
 }
@@ -32,8 +34,16 @@ private fun Practice() {
                 3 -> TextStyles()
                 4 -> StyledButton()
                 5 -> Initials()
-                6 -> CircleSamples()
-                7 -> LayoutSamples()
+                6 -> {
+                    CornerCircle()
+                    Spacer(Modifier.height(12.dp))
+                    StretchedCircle()
+                }
+                7 -> Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                    SingleContact()
+                    ContactList()
+                    ContactRow()
+                }
                 8 -> WaterTracker()
                 10 -> ShoppingCart()
                 else -> {
@@ -42,7 +52,7 @@ private fun Practice() {
                         5 to "Инициалы", 6 to "Вектор", 7 to "Column и Row",
                         8 to "Трекер воды", 10 to "Корзина")
                     labels.forEach { (number, name) ->
-                        TextButton(onClick = { exercise = number }) { Text("$"+"number. $"+"name") }
+                        TextButton(onClick = { exercise = number }) { Text("$number. $name") }
                     }
                     Text("Задание 2 открывается в Preview. Задание 9 находится в androidTest.")
                 }

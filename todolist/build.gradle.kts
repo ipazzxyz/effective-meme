@@ -6,6 +6,10 @@ plugins {
 android {
     namespace = "mephi.practice.todolist"
     compileSdk = 36
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
     defaultConfig {
         applicationId = "mephi.practice.todolist"
         minSdk = 24
@@ -14,6 +18,12 @@ android {
     }
     buildFeatures { compose = true }
 }
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+    }
+}
+
 dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
@@ -24,6 +34,7 @@ dependencies {
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.junit)
+    androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     implementation("com.google.code.gson:gson:2.13.2")
     implementation("androidx.navigation:navigation-compose:2.8.9")

@@ -5,9 +5,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.*
-import androidx.compose.ui.draw.*
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.*
@@ -51,7 +49,7 @@ fun StyledButton() {
         shape = RoundedCornerShape(16.dp), border = BorderStroke(2.dp, Color.Gray),
         elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp),
         colors = ButtonDefaults.buttonColors(containerColor = Color.LightGray, contentColor = Color.Black)) {
-        Text("Кнопка")
+        Text("Нажми на меня")
     }
 }
 
@@ -61,50 +59,83 @@ fun Initials() {
     Box(Modifier.fillMaxWidth().height(100.dp).background(Color.LightGray).padding(vertical = 16.dp),
         contentAlignment = Alignment.Center) {
         Box(Modifier.fillMaxHeight().aspectRatio(1f, matchHeightConstraintsFirst = true)
-            .background(Color(0xFF4F378B), CircleShape), contentAlignment = Alignment.Center) {
-            Text("МБ", color = Color.White)
+            .background(Color(0xFFFF5722), CircleShape), contentAlignment = Alignment.Center) {
+            Text("МБ", color = Color.Black)
         }
     }
 }
 
+@Preview
 @Composable
-fun CircleSamples() {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Box(Modifier.size(240.dp, 120.dp).background(Color.Black), contentAlignment = Alignment.TopEnd) {
-            Image(painterResource(R.drawable.circle), "Круг")
-        }
-        Box(Modifier.size(240.dp, 120.dp).background(Color.Blue), contentAlignment = Alignment.Center) {
-            Image(painterResource(R.drawable.circle), "Фиолетовый круг", Modifier.fillMaxSize(),
-                contentScale = ContentScale.FillBounds, colorFilter = ColorFilter.tint(Color(0xFFAA50EF)))
+fun CornerCircle() {
+    Box(Modifier.size(240.dp, 120.dp).background(Color.Black), contentAlignment = Alignment.TopEnd) {
+        Image(painterResource(R.drawable.circle), "Круг")
+    }
+}
+
+@Preview
+@Composable
+fun StretchedCircle() {
+    Box(Modifier.size(240.dp, 120.dp).background(Color.Blue), contentAlignment = Alignment.Center) {
+        Image(painterResource(R.drawable.circle), "Фиолетовый круг", Modifier.fillMaxSize(),
+            contentScale = ContentScale.FillBounds, colorFilter = ColorFilter.tint(Color(0xFF802B8B)))
+    }
+}
+
+private data class Contact(
+    val name: String,
+    val patronymic: String,
+    val surname: String,
+    val phone: String?,
+    val address: String
+)
+
+private val contacts = listOf(
+    Contact("Евгений", "Андреевич", "Лукашин", "+7 495 495 95 95",
+        "г. Москва, 3-я улица Строителей, д. 25, кв. 12"),
+    Contact("Василий", "Егорович", "Кузякин", null,
+        "Ивановская область, дер. Крутово, д. 4"),
+    Contact("Людмила", "Прокофьевна", "Калугина", "+7 495 788 78 78",
+        "г. Москва, Большая Никитская, д. 43, кв. 290")
+)
+
+@Composable
+private fun ContactColumn(contact: Contact, modifier: Modifier = Modifier,
+                          alignment: Alignment.Horizontal = Alignment.Start) {
+    Column(modifier, horizontalAlignment = alignment) {
+        ProvideTextStyle(MaterialTheme.typography.bodyMedium.copy(lineHeight = 17.sp)) {
+            Text("Имя: ${contact.name}")
+            Text("Отчество: ${contact.patronymic}")
+            Text("Фамилия: ${contact.surname}")
+            Text("Мобильный телефон: ${contact.phone ?: "---"}")
+            Text("Адрес: ${contact.address}")
         }
     }
 }
 
+@Preview(showBackground = true, widthDp = 392)
 @Composable
-fun LayoutSamples() {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Card(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Image(painterResource(R.drawable.circle), null)
-                Text("Заголовок", style = MaterialTheme.typography.titleLarge)
-                Text("Описание")
-            }
+fun SingleContact() {
+    ContactColumn(contacts.first())
+}
+
+@Preview(showBackground = true, widthDp = 392)
+@Composable
+fun ContactList() {
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        contacts.forEach {
+            ContactColumn(it, Modifier.fillMaxWidth().background(Color.LightGray).padding(8.dp),
+                Alignment.CenterHorizontally)
         }
-        Card(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Заголовок", style = MaterialTheme.typography.titleLarge)
-                Text("Описание")
-                Button(onClick = {}) { Text("Подробнее") }
-            }
-        }
-        Card(Modifier.fillMaxWidth()) {
-            Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text("Заголовок", style = MaterialTheme.typography.titleLarge)
-                    Text("Описание")
-                }
-                Image(painterResource(R.drawable.circle), null)
-            }
-        }
+    }
+}
+
+@Preview(showBackground = true, widthDp = 392)
+@Composable
+fun ContactRow() {
+    Row(Modifier.fillMaxWidth().background(Color.LightGray).padding(8.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        ContactColumn(contacts.first(), Modifier.weight(1f), Alignment.CenterHorizontally)
+        Image(painterResource(R.drawable.circle), null, Modifier.size(24.dp))
     }
 }

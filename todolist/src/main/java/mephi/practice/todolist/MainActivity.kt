@@ -1,6 +1,7 @@
 package mephi.practice.todolist
 
 import android.os.Bundle
+import androidx.core.view.WindowCompat
 import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -25,6 +26,7 @@ class MainActivity : ComponentActivity() {
     @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = true
         Log.d(TAG, "onCreate")
         val model = ViewModelProvider(this, viewModelFactory {
             initializer {
